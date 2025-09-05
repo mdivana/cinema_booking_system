@@ -1,57 +1,68 @@
 # Cinema Booking System (FastAPI)
 
-FastAPI backend implementing rooms, movies, showtimes, seat availability, and booking.
 
-## Setup
+## Quick Start (Docker)
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+# Clone and start the full stack
+git clone <repository-url>
+cd cinema_booking_system
+docker compose up -d --build
+
+# API available at http://localhost:8000
+# Interactive docs at http://localhost:8000/docs
 ```
 
-### Postgres (recommended)
+## API Endpoints
 
-Option A: Docker
+### Rooms
+- `GET /rooms/` — List all rooms
+- `POST /rooms/` — Create new room
+- `GET /rooms/{room_id}` — Get room details
+- `PATCH /rooms/{room_id}` — Update room
+- `DELETE /rooms/{room_id}` — Delete room
+- `GET /rooms/{room_id}/schedule` — Get room's movie schedule
+
+### Movies
+- `GET /movies/` — List all movies
+- `POST /movies/` — Create new movie
+- `GET /movies/{movie_id}` — Get movie details
+- `PATCH /movies/{movie_id}` — Update movie
+- `DELETE /movies/{movie_id}` — Delete movie
+- `POST /movies/showtimes` — Create showtime
+
+### Booking
+- `GET /showtimes/{showtime_id}/seats` — Get seat availability
+- `POST /showtimes/{showtime_id}/book` — Book a seat
+
+
+## Sample Data
+
+On startup, the system automatically creates:
+- **3 Rooms**: Red Room (10×8), Blue Room (12×10), Green Room (8×8)
+- **3 Movies**: Action thriller, Comedy, Drama
+- **12 Showtimes**: 4 showtimes per room (12:00, 14:00, 16:30, 19:00)
+
+## Example Usage
+
 ```bash
-docker compose up -d db
+# List rooms
+curl http://localhost:8000/rooms/
+
+# Get room schedule
+curl http://localhost:8000/rooms/1/schedule
+
+# Check seat availability
+curl http://localhost:8000/showtimes/1/seats
+
+# Book a seat
+curl -X POST http://localhost:8000/showtimes/1/book \
+  -H "Content-Type: application/json" \
+  -d '{"row_number":1,"seat_number":1}'
 ```
-This starts Postgres on port 5432 with DB `cinema` and user/password `postgres/postgres`.
 
-Option B: Local Postgres
-- Create database `cinema` and a user with access.
-- Set `DATABASE_URL`, e.g.:
-```bash
-export DATABASE_URL="postgresql+psycopg://postgres:postgres@localhost:5432/cinema"
-```
+## API Documentation
 
-### Run the API
-```bash
-uvicorn app.main:app --reload
-```
-
-## Environment
-- The app reads `DATABASE_URL` (SQLAlchemy URL). Default: `postgresql+psycopg://postgres:postgres@localhost:5432/cinema`.
-
-## Endpoints (high-level)
-- `GET /rooms/` — list rooms
-- `POST /rooms/` — create room
-- `GET /rooms/{room_id}` — get room
-- `PATCH /rooms/{room_id}` — update room
-- `DELETE /rooms/{room_id}` — delete room
-- `GET /rooms/{room_id}/schedule` — list schedule for room (title, poster, time)
-
-- `GET /movies/` — list movies
-- `POST /movies/` — create movie
-- `GET /movies/{movie_id}` — get movie
-- `PATCH /movies/{movie_id}` — update movie
-- `DELETE /movies/{movie_id}` — delete movie
-- `POST /movies/showtimes` — create showtime (room_id, movie_id, start_time)
-
-- `GET /showtimes/{showtime_id}/seats` — seat availability grid
-- `POST /showtimes/{showtime_id}/book` — book a seat `{ row_number, seat_number }`
-
-## Notes
-- Unique constraint on bookings enforces concurrency safety per seat per showtime.
-- On startup, the app creates tables and seeds example rooms, movies, and 4 showtimes per room.
-- Interactive docs at `/docs` and `/redoc`.
+- **Swagger UI**: http://localhost:8000/docs
+- **ReDoc**: http://localhost:8000/redoc
+- **OpenAPI JSON**: http://localhost:8000/openapi.json
