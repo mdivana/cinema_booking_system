@@ -1,0 +1,6 @@
+__pycache__/
+.dockerignore
+.DS_Store
+.DS_Store?
+postgres_data/
+.env
